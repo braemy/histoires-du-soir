@@ -3,23 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Histoires du soir</title>
-  <meta name="description" content="Des histoires douces et hypnotiques pour aider les enfants à s'apaiser et bien dormir.">
+  <title>Petit Cocon</title>
+  <meta name="description" content="Histoires du soir hypnotiques et SOS crise pour les parents de jeunes enfants.">
   <meta name="theme-color" content="#1b1740">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Histoires">
+  <meta name="apple-mobile-web-app-title" content="Petit Cocon">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="hub">
   <div id="stars" aria-hidden="true"></div>
-  <main id="app" aria-live="polite"></main>
+
+  <main id="hub">
+    <div class="moon">🪺</div>
+    <h1>Petit Cocon</h1>
+    <p class="sub">Deux petits outils pour les soirs difficiles et les jours d'orage.</p>
+    <a class="hub-card stories" href="#histoires">
+      <span class="e">🌙</span>
+      <span><b>Histoires du soir</b><br><small>Une histoire hypnotique douce, avec leurs personnages, pour s'apaiser et dormir.</small></span>
+    </a>
+    <a class="hub-card sos" href="#sos">
+      <span class="e">🌩️</span>
+      <span><b>SOS crise</b><br><small>Pour les parents : quoi faire et quoi dire pendant une crise, comprendre, prévenir.</small></span>
+    </a>
+    <p class="install">Ne remplace pas l'avis d'un médecin ou d'un psychologue.</p>
+  </main>
+
+  <main id="app" hidden aria-live="polite"></main>
+  <main id="sos" hidden></main>
+
   <script src="story.js"></script>
   <script src="avatar.js"></script>
   <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>

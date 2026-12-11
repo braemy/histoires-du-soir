@@ -60,7 +60,7 @@
   }
 
   function stepHeroes() {
-    var h = '<div class="moon">🌙</div><h1>Histoires du soir</h1>' + dots() +
+    var h = '<a class="home-link" href="#">← Menu</a><div class="moon">🌙</div><h1>Histoires du soir</h1>' + dots() +
       '<h2>Qui écoute ce soir ?</h2><p class="sub">Crée le personnage de chaque enfant.</p>';
     h += childEditor(0);
     h += '<button class="chip toggle-two ' + (S.two ? 'on' : '') + '" data-act="two">' + (S.two ? '✓ ' : '+ ') + 'Deux enfants écoutent</button>';
@@ -187,10 +187,8 @@
     render(); window.scrollTo(0, y);
   }
 
-  /* ---------- Service worker ---------- */
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-  }
-
-  render();
+  window.StoriesApp = {
+    show: function () { render(); },
+    hide: function () { setWake(false); document.body.classList.remove('reading'); }
+  };
 })();
