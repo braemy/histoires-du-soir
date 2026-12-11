@@ -1,4 +1,4 @@
-const CACHE = 'petit-cocon-v3';
+const CACHE = 'petit-cocon-v4';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './story.js', './avatar.js', './sos.js', './main.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

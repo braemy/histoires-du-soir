@@ -24,6 +24,7 @@
     d.plan = Object.assign({}, DEFAULT_PLAN, d.plan || {});
     d.entries = d.entries || [];
     d.check = d.check || { d: '', done: [] };
+    d.stars = d.stars || 0;
     return d;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
@@ -157,7 +158,8 @@
     var h = '<h1>SOS crise</h1><p class="sub">' + (n ? 'Pour t\'aider avec ' + n + '.' : 'Quand la tempête arrive.') + '</p>' +
       '<button class="sos-btn" data-act="startflow"><span>🆘</span><b>Crise en cours</b><small>Je suis là, étape par étape</small></button>' +
       '<div class="row center"><button class="btn ghost" data-act="after">Elle vient de se calmer</button>' +
-      '<button class="btn ghost danger" data-act="bout">Je suis à bout</button></div>';
+      '<button class="btn ghost danger" data-act="bout">Je suis à bout</button></div>' +
+      '<button class="btn ghost full" style="margin:-4px 0 14px" data-act="child" data-v="coin">🧸 Son coin calme (pour elle)</button>';
     h += '<section class="card"><h3>Ce qu\'il faut garder en tête</h3><ul class="clean">' +
       '<li>Une crise à 3 ans est <b>normale</b> : son cerveau ne sait pas encore calmer ses émotions.</li>' +
       '<li>Pendant la tempête, <b>on ne raisonne pas</b>. On protège, on reste, on attend.</li>' +
@@ -380,8 +382,11 @@
     });
     h += '<button class="btn ghost full" data-act="shareplan">📤 Envoyer le plan à mon/ma conjoint(e)</button></section>';
 
-    h += '<section class="card"><h3>🐉 Bouton calme pour elle</h3><p class="small">Un jeu de respiration à lui apprendre <b>quand elle est calme</b> (pas en pleine crise). Ensuite, elle pourra le demander elle-même.</p>' +
-      '<div class="row"><button class="chip" data-act="child" data-v="dragon">🐉 Le dragon</button><button class="chip" data-act="child" data-v="ballon">🎈 Le ballon</button><button class="chip" data-act="child" data-v="bougie">🕯️ La bougie</button><button class="chip" data-act="child" data-v="poings">🍋 Serrer / relâcher</button></div></section>';
+    h += '<section class="card coin-card"><h3>🧸 Mon coin calme (pour elle)</h3><p class="small">Elle choisit comment elle se sent, écoute une phrase douce et choisit quoi faire. À lui montrer <b>quand elle est calme</b> : elle apprendra à s\'en servir seule.</p>' +
+      '<button class="btn main full" data-act="child" data-v="coin">Ouvrir son coin calme</button>' +
+      '<p class="small" style="margin-top:12px">Ou juste une respiration :</p>' +
+      '<div class="row"><button class="chip" data-act="child" data-v="dragon">🐉 Le dragon</button><button class="chip" data-act="child" data-v="ballon">🎈 Le ballon</button><button class="chip" data-act="child" data-v="bougie">🕯️ La bougie</button><button class="chip" data-act="child" data-v="poings">🍋 Serrer / relâcher</button></div>' +
+      (D.stars ? '<p class="small">⭐ Étoiles de douceur gagnées : <b>' + D.stars + '</b></p>' : '') + '</section>';
     return h;
   }
 
@@ -397,13 +402,20 @@
     }, 500);
   }
 
-  function childScreen(kind) {
-    var cfg = {
+  var BREATH_CFG = {
       dragon: { e: '🐉', a: 'Respire le feu doux par le nez…', b: 'Souffle… chhhh… doucement' },
       ballon: { e: '🎈', a: 'Gonfle le ballon dans ton ventre…', b: 'Dégonfle… pfffff…' },
       bougie: { e: '🕯️', a: 'Sens la bonne odeur…', b: 'Souffle sur la bougie… doucement' },
       poings: { e: '🍋', a: 'Serre très fort ton citron !', b: 'Relâche… tout mou…' }
-    }[kind];
+  };
+  function breathInner(kind) {
+    var cfg = BREATH_CFG[kind];
+    return '<div class="child-in">' +
+      '<div class="child-e ' + (kind === 'poings' ? 'squeeze' : '') + '">' + cfg.e + '</div>' +
+      '<div class="child-t"><span class="bin">' + cfg.a + '</span><span class="bout">' + cfg.b + '</span></div></div>';
+  }
+  function childScreen(kind) {
+    var cfg = BREATH_CFG[kind];
     return '<div class="child"><button class="close-x" data-act="exit" aria-label="Fermer">✕</button><div class="child-in">' +
       '<div class="child-e ' + (kind === 'poings' ? 'squeeze' : '') + '">' + cfg.e + '</div>' +
       '<div class="child-t"><span class="bin">' + cfg.a + '</span><span class="bout">' + cfg.b + '</span></div></div></div>';
@@ -476,7 +488,9 @@
       case 'shareplan':
         var p = D.plan;
         shareText('Notre plan pour les crises' + (D.name ? ' de ' + D.name : '') + '\n\n• Règle : ' + p.regle + '\n• Phrase calme : ' + p.phrase + (p.coin ? '\n• Coin calme : ' + p.coin : '') + '\n• À la place de taper : ' + p.alt + '\n• Si on est à bout : ' + p.relais, 'Notre plan'); return;
-      case 'child': V.child = v; document.body.insertAdjacentHTML('beforeend', '<div id="child-overlay">' + childScreen(v) + '</div>'); return;
+      case 'child':
+        if (v === 'coin') { C = { view: 'faces' }; coinShow(); coinSpeakCurrent(); return; }
+        document.body.insertAdjacentHTML('beforeend', '<div id="child-overlay">' + childScreen(v) + '</div>'); return;
     }
   });
   function toggle(arr, v) { var i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
@@ -486,8 +500,101 @@
     if (x) { var o = document.getElementById('child-overlay'); if (o) o.remove(); }
   });
 
+
+  /* ---------- Coin calme (pour elle) ---------- */
+  var EMO = {
+    colere:  { e: '😠', l: 'En colère', say: 'Tu es en colère. C\'est d\'accord. La colère, c\'est comme un volcan dans le ventre. On peut la faire sortir doucement.', acts: ['dragon', 'poings', 'coussin', 'pieds'] },
+    triste:  { e: '😢', l: 'Triste', say: 'Tu es triste. C\'est d\'accord de pleurer. Tu peux demander un gros câlin.', acts: ['calin', 'doudou', 'ballon', 'eau'] },
+    peur:    { e: '😨', l: 'J\'ai peur', say: 'Tu as peur. Tu es en sécurité. Tu peux respirer doucement et demander un câlin.', acts: ['calin', 'ballon', 'doudou', 'aide'] },
+    fatigue: { e: '😴', l: 'Fatiguée', say: 'Tu es fatiguée. Ton corps a besoin de se reposer.', acts: ['ballon', 'doudou', 'eau', 'calin'] },
+    frustre: { e: '😖', l: 'Ça m\'énerve', say: 'Ça ne marche pas, et ça t\'énerve. Tu peux demander de l\'aide, ou respirer un grand coup.', acts: ['aide', 'dragon', 'poings', 'coussin'] },
+    bien:    { e: '😊', l: 'Ça va bien', say: 'Tu te sens bien. Quelle belle journée !', acts: [] }
+  };
+  var ACTS = {
+    dragon: { e: '🐉', l: 'Souffler le dragon', breath: 'dragon' },
+    ballon: { e: '🎈', l: 'Gonfler le ballon', breath: 'ballon' },
+    poings: { e: '🍋', l: 'Serrer le citron', breath: 'poings' },
+    coussin: { e: '🛏️', l: 'Taper le coussin', say: 'Prends ton coussin et tape fort, fort, fort ! Un, deux, trois !', anim: 'shake' },
+    pieds: { e: '🥾', l: 'Taper des pieds', say: 'Tape des pieds comme un gros éléphant ! Boum, boum, boum !', anim: 'stomp' },
+    calin: { e: '🤗', l: 'Un gros câlin', say: 'Va chercher un gros câlin. Serre fort, fort, fort.', anim: 'wobble' },
+    doudou: { e: '🧸', l: 'Mon doudou', say: 'Prends ton doudou et serre-le très fort contre toi.', anim: 'wobble' },
+    eau: { e: '💧', l: 'Boire de l\'eau', say: 'Bois une petite gorgée d\'eau, tout doucement.', anim: 'wobble' },
+    aide: { e: '🙋', l: 'Demander de l\'aide', say: 'Tu peux dire : papa, maman, aide-moi s\'il te plaît.', anim: 'wobble' }
+  };
+  var C = { view: 'faces', emo: null, act: null };
+
+  function speak(t) {
+    try {
+      if (!('speechSynthesis' in window) || !t) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = 0.85; u.pitch = 1.05;
+      var v = window.speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0]; if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function stopSpeak() { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  function starRow() {
+    var n = D.stars || 0, s = ''; for (var i = 0; i < Math.min(n, 12); i++) s += '⭐';
+    return s + (n > 12 ? ' +' + (n - 12) : '');
+  }
+  function speakBtn(t) { return '<button class="speak" data-coin="speak" data-t="' + esc(t) + '" aria-label="Écouter">🔊</button>'; }
+
+  function coinRender() {
+    var h = '<div class="coin"><button class="close-x" data-coin="exit" aria-label="Fermer">✕</button>', t, i;
+    if (C.view === 'faces') {
+      t = 'Comment tu te sens ?';
+      h += '<div class="coin-stars">' + starRow() + '</div><h2 class="coin-h">' + t + '</h2>' + speakBtn(t) + '<div class="faces">';
+      Object.keys(EMO).forEach(function (k) { h += '<button class="face" data-coin="emo" data-v="' + k + '"><span>' + EMO[k].e + '</span><small>' + EMO[k].l + '</small></button>'; });
+      h += '</div>';
+    } else if (C.view === 'emo') {
+      var m = EMO[C.emo];
+      h += '<div class="coin-big wobble">' + m.e + '</div><p class="coin-say">' + esc(m.say) + '</p>' + speakBtn(m.say) +
+        (m.acts.length ? '<button class="btn main coin-next" data-coin="acts">Que veux-tu faire ? →</button>' : '<button class="btn main coin-next" data-coin="done">⭐ Prendre une étoile</button>') +
+        '<button class="coin-back" data-coin="faces">← Autre sentiment</button>';
+    } else if (C.view === 'acts') {
+      h += '<h2 class="coin-h">Que veux-tu faire ?</h2>' + speakBtn('Que veux-tu faire ?') + '<div class="faces">';
+      EMO[C.emo].acts.forEach(function (k) { h += '<button class="face" data-coin="act" data-v="' + k + '"><span>' + ACTS[k].e + '</span><small>' + ACTS[k].l + '</small></button>'; });
+      h += '</div><button class="coin-back" data-coin="emo" data-v="' + C.emo + '">← Retour</button>';
+    } else if (C.view === 'act') {
+      var a = ACTS[C.act];
+      if (a.breath) h += breathInner(a.breath);
+      else h += '<div class="child-in"><div class="coin-big ' + a.anim + '">' + a.e + '</div><p class="coin-say">' + esc(a.say) + '</p>' + speakBtn(a.say) + '</div>';
+      h += '<button class="btn main coin-next" data-coin="done">J\'ai fini ✓</button>';
+    } else if (C.view === 'reward') {
+      t = 'Bravo ! Tu as pris soin de toi.';
+      h += '<div class="coin-big pop">⭐</div><h2 class="coin-h">Bravo !</h2><p class="coin-say">Tu as pris soin de toi.</p><div class="coin-stars">' + starRow() + '</div>' + speakBtn(t) +
+        '<button class="btn main coin-next" data-coin="faces">Recommencer</button><button class="coin-back" data-coin="exit">Fermer</button>';
+    }
+    return h + '</div>';
+  }
+  function coinShow() {
+    var o = document.getElementById('child-overlay');
+    if (!o) { document.body.insertAdjacentHTML('beforeend', '<div id="child-overlay"></div>'); o = document.getElementById('child-overlay'); }
+    o.innerHTML = coinRender();
+  }
+  function coinSpeakCurrent() {
+    if (C.view === 'emo') speak(EMO[C.emo].say);
+    else if (C.view === 'act' && ACTS[C.act].say) speak(ACTS[C.act].say);
+    else if (C.view === 'act') speak(ACTS[C.act].l);
+    else if (C.view === 'acts') speak('Que veux-tu faire ?');
+    else if (C.view === 'faces') speak('Comment tu te sens ?');
+    else if (C.view === 'reward') speak('Bravo ! Tu as pris soin de toi.');
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('#child-overlay [data-coin]'); if (!el) return;
+    var a = el.dataset.coin, v = el.dataset.v;
+    if (a === 'exit') { stopSpeak(); var o = document.getElementById('child-overlay'); if (o) o.remove(); return; }
+    if (a === 'speak') { speak(el.dataset.t); return; }
+    if (a === 'faces') C = { view: 'faces' };
+    else if (a === 'emo') C = { view: 'emo', emo: v || C.emo };
+    else if (a === 'acts') C.view = 'acts';
+    else if (a === 'act') { C.view = 'act'; C.act = v; }
+    else if (a === 'done') { D.stars = (D.stars || 0) + 1; save(); C.view = 'reward'; }
+    coinShow(); coinSpeakCurrent();
+  });
+
   window.SosApp = {
     show: function () { V.flow = null; V.form = null; render(); },
-    hide: function () { clearTimers(); V.trans = null; var o = document.getElementById('child-overlay'); if (o) o.remove(); }
+    hide: function () { clearTimers(); V.trans = null; stopSpeak(); var o = document.getElementById('child-overlay'); if (o) o.remove(); }
   };
 })();

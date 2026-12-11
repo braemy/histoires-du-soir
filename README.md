@@ -13,7 +13,7 @@ réassurance après les colères.
   mode « je reste là » avec minuteur, écran « je suis à bout » (dont le 119), et après-crise.
 - **Journal** : noter chaque crise en 30 s ; l'app repère les déclencheurs, les moments à risque,
   ce qui aide ; résumé partageable (médecin, conjoint).
-- **Prévenir** : bases du jour, minuteur de transition, choix limités, plan à deux, « bouton
+- **Prévenir** : bases du jour, minuteur de transition, choix limités, plan à deux, **« Mon coin calme »** pour elle (choisir son émotion, phrase dite à voix haute, 4 actions apaisantes, étoiles de douceur), « bouton
   calme » (respiration) pour l'enfant.
 - **Comprendre** : repères simples et quand consulter un professionnel.
 
